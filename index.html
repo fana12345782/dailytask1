@@ -1,0 +1,442 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DailyTask - To Do List</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f3efff;
+  color: #30264a;
+  padding: 22px 15px;
+}
+
+.container {
+  max-width: 600px;
+  margin: 20px auto;
+}
+
+.header {
+  background: linear-gradient(135deg, #8064d8, #b29aef);
+  color: white;
+  padding: 28px 22px;
+  border-radius: 22px;
+  margin-bottom: 20px;
+}
+
+.header p {
+  margin-top: 9px;
+  opacity: .9;
+  font-size: 14px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  background: white;
+  padding: 17px 8px;
+  text-align: center;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px #66509a12;
+}
+
+.stat h2 {
+  color: #8064d8;
+  font-size: 23px;
+}
+
+.stat p {
+  font-size: 11px;
+  margin-top: 6px;
+  color: #817991;
+}
+
+.panel {
+  background: white;
+  padding: 20px;
+  border-radius: 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 5px 20px #66509a12;
+}
+
+.panel h3 {
+  margin-bottom: 15px;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ded6ee;
+  border-radius: 10px;
+  margin-bottom: 11px;
+  font-size: 14px;
+  background: #fff;
+  color: #30264a;
+}
+
+button {
+  border: none;
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 12px 15px;
+  font-size: 14px;
+}
+
+.add-btn {
+  width: 100%;
+  background: #8064d8;
+  color: white;
+  font-weight: bold;
+}
+
+.add-btn:active {
+  opacity: .8;
+}
+
+.filters {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 15px;
+}
+
+.filters button {
+  background: #f0ebfa;
+  color: #66558b;
+  flex: 1;
+  padding: 10px 5px;
+  font-size: 12px;
+}
+
+.filters button.active {
+  background: #8064d8;
+  color: white;
+}
+
+.task {
+  border: 1px solid #eee8f7;
+  border-radius: 12px;
+  padding: 13px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.task-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-info h4 {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.task-info small {
+  display: block;
+  color: #8a8298;
+  margin-top: 6px;
+  font-size: 11px;
+}
+
+.task.done h4 {
+  text-decoration: line-through;
+  color: #aaa;
+}
+
+.check-btn {
+  background: #eee9fa;
+  color: #8064d8;
+  font-size: 17px;
+  padding: 7px 10px;
+}
+
+.delete-btn {
+  background: #fff0f0;
+  color: #dc6262;
+  padding: 8px 10px;
+}
+
+.empty {
+  text-align: center;
+  color: #999;
+  padding: 25px 5px;
+  font-size: 14px;
+}
+
+.footer {
+  text-align: center;
+  color: #968ca9;
+  font-size: 12px;
+  margin: 22px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <h1>DailyTask ✨</h1>
+    <p>Atur kegiatanmu, capai tujuanmu!</p>
+    <p id="today"></p>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <h2 id="total">0</h2>
+      <p>Total Tugas</p>
+    </div>
+    <div class="stat">
+      <h2 id="pending">0</h2>
+      <p>Belum Selesai</p>
+    </div>
+    <div class="stat">
+      <h2 id="completed">0</h2>
+      <p>Selesai</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>➕ Tambahkan Tugas</h3>
+
+    <form id="taskForm">
+      <input
+        type="text"
+        id="taskInput"
+        placeholder="Apa yang ingin kamu kerjakan?"
+        required
+      >
+
+      <select id="category">
+        <option value="Sekolah">📚 Sekolah</option>
+        <option value="Pribadi">🌷 Pribadi</option>
+        <option value="Pekerjaan">💻 Pekerjaan</option>
+        <option value="Lainnya">⭐ Lainnya</option>
+      </select>
+
+      <input type="date" id="deadline" required>
+
+      <button type="submit" class="add-btn">
+        + Tambah Tugas
+      </button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h3>📋 Daftar Kegiatan</h3>
+
+    <div class="filters">
+      <button class="active" data-filter="all">Semua</button>
+      <button data-filter="pending">Aktif</button>
+      <button data-filter="completed">Selesai</button>
+    </div>
+
+    <div id="taskList">
+      <div class="empty">Memuat tugas...</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    DailyTask © 2026 - Stay Productive 🌸
+  </div>
+
+</div>
+
+<script>
+let db;
+let currentFilter = "all";
+
+const request = indexedDB.open("DailyTaskDB", 1);
+
+request.onupgradeneeded = function(event) {
+  db = event.target.result;
+
+  if (!db.objectStoreNames.contains("tasks")) {
+    db.createObjectStore("tasks", {
+      keyPath: "id",
+      autoIncrement: true
+    });
+  }
+};
+
+request.onsuccess = function(event) {
+  db = event.target.result;
+  renderTasks();
+};
+
+request.onerror = function() {
+  alert("Database gagal dibuka. Coba jalankan melalui browser.");
+};
+
+document.getElementById("today").textContent =
+  new Date().toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+
+function getTasks(callback) {
+  const transaction = db.transaction("tasks", "readonly");
+  const store = transaction.objectStore("tasks");
+  const request = store.getAll();
+
+  request.onsuccess = function() {
+    callback(request.result);
+  };
+}
+
+document.getElementById("taskForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const task = document.getElementById("taskInput").value.trim();
+  const category = document.getElementById("category").value;
+  const deadline = document.getElementById("deadline").value;
+
+  if (!task || !deadline) {
+    alert("Lengkapi semua kolom!");
+    return;
+  }
+
+  const newTask = {
+    task: task,
+    category: category,
+    deadline: deadline,
+    completed: false
+  };
+
+  const transaction = db.transaction("tasks", "readwrite");
+  transaction.objectStore("tasks").add(newTask);
+
+  transaction.oncomplete = function() {
+    document.getElementById("taskForm").reset();
+    renderTasks();
+  };
+});
+
+function renderTasks() {
+  getTasks(function(tasks) {
+    const list = document.getElementById("taskList");
+
+    document.getElementById("total").textContent = tasks.length;
+    document.getElementById("pending").textContent =
+      tasks.filter(t => !t.completed).length;
+    document.getElementById("completed").textContent =
+      tasks.filter(t => t.completed).length;
+
+    let filtered = tasks;
+
+    if (currentFilter === "pending") {
+      filtered = tasks.filter(t => !t.completed);
+    } else if (currentFilter === "completed") {
+      filtered = tasks.filter(t => t.completed);
+    }
+
+    filtered.sort((a, b) =>
+      a.deadline.localeCompare(b.deadline)
+    );
+
+    list.innerHTML = "";
+
+    if (filtered.length === 0) {
+      list.innerHTML =
+        '<div class="empty">Belum ada tugas di sini 🌷</div>';
+      return;
+    }
+
+    filtered.forEach(function(t) {
+      const item = document.createElement("div");
+      item.className = "task" + (t.completed ? " done" : "");
+
+      const info = document.createElement("div");
+      info.className = "task-info";
+
+      const title = document.createElement("h4");
+      title.textContent = t.task;
+
+      const detail = document.createElement("small");
+      detail.textContent =
+        t.category + " • Deadline: " + t.deadline;
+
+      info.appendChild(title);
+      info.appendChild(detail);
+
+      const check = document.createElement("button");
+      check.className = "check-btn";
+      check.textContent = t.completed ? "✓" : "○";
+      check.title = "Ubah status tugas";
+      check.onclick = function() {
+        toggleTask(t.id, !t.completed);
+      };
+
+      const del = document.createElement("button");
+      del.className = "delete-btn";
+      del.textContent = "Hapus";
+      del.onclick = function() {
+        if (confirm("Yakin ingin menghapus tugas ini?")) {
+          deleteTask(t.id);
+        }
+      };
+
+      item.appendChild(check);
+      item.appendChild(info);
+      item.appendChild(del);
+
+      list.appendChild(item);
+    });
+  });
+}
+
+function toggleTask(id, status) {
+  getTasks(function(tasks) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+
+    task.completed = status;
+
+    const transaction = db.transaction("tasks", "readwrite");
+    transaction.objectStore("tasks").put(task);
+
+    transaction.oncomplete = renderTasks;
+  });
+}
+
+function deleteTask(id) {
+  const transaction = db.transaction("tasks", "readwrite");
+  transaction.objectStore("tasks").delete(id);
+
+  transaction.oncomplete = renderTasks;
+}
+
+document.querySelectorAll(".filters button").forEach(function(button) {
+  button.addEventListener("click", function() {
+    currentFilter = button.dataset.filter;
+
+    document.querySelectorAll(".filters button").forEach(function(b) {
+      b.classList.remove("active");
+    });
+
+    button.classList.add("active");
+    renderTasks();
+  });
+});
+</script>
+
+</body>
+</html>
